@@ -93,6 +93,13 @@ class Unreadable(AssertionError):
 # Post-freeze changes of the registration (prereg 11): none.  The frozen table keeps its bytes.
 POST_FREEZE_EXPECT = {}
 
+# Rows moved from the CI run to the full run under prereg 5.3 and 8, in the
+# table's ci_reduction_order.  The frozen table keeps "ci": true for them; the
+# rows stay in the full run and in the mutation runs.
+# M4A-o3s (2026-11-30): the 90 CI rows took 61.07 s on Linux, Python 3.10 with
+# the minimum dependencies (GitHub run 46241299063, main 0ed4961).
+CI_MOVED_TO_FULL = ("M4A-o3s",)
+
 
 # ---------------------------------------------------------------- table and ledger
 def table():
@@ -151,15 +158,25 @@ def full_run():
     return os.environ.get("XPSLOSS_M4B1_FULL") == "1"
 
 
+def in_ci(rid):
+    """A CI row of the frozen table that has not been moved to the full run."""
+    return rows()[rid]["ci"] and rid not in CI_MOVED_TO_FULL
+
+
+def ci_counts():
+    """(CI rows, full-only rows) registered for the current step of ci_reduction_order."""
+    return tuple(table()["ci_reduction_counts"][len(CI_MOVED_TO_FULL)])
+
+
 def selected_ids():
-    """Rows of this run in the registered execution order (CI: 90 rows; XPSLOSS_M4B1_FULL=1: all 109)."""
+    """Rows of this run in the registered execution order (CI: see ci_counts; XPSLOSS_M4B1_FULL=1: all 109)."""
     only = os.environ.get("XPSLOSS_M4B1_ROWS")
     out = []
     for rid in table()["execution_order"]:
         if only:
             if rid in only.split(","):
                 out.append(rid)
-        elif rows()[rid]["ci"] or full_run():
+        elif in_ci(rid) or full_run():
             out.append(rid)
     return out
 

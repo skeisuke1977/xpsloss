@@ -1,8 +1,9 @@
 """M4b-1: the 109 registered rows and their expected states (prereg 5; table expected_states_m4b1.json).
 
-The routine (CI) run executes the 90 rows with "ci": true in the registered
-execution order; XPSLOSS_M4B1_FULL=1 executes all 109 (the 19 full-only rows
-run only on request).  This test owns the keys of the kinds state, identity,
+The routine (CI) run executes the rows with "ci": true in the registered
+execution order, less the rows moved to the full run under prereg 5.3
+(m.CI_MOVED_TO_FULL; 89 rows after moving M4A-o3s); XPSLOSS_M4B1_FULL=1
+executes all 109.  This test owns the keys of the kinds state, identity,
 exact_zero_or_null, bitwise, replay, diagnostic, recomputed_from_report and
 inequality.  A key that cannot be read is a failure, never a skip; the planned
 and the judged numbers are compared for every kind.  The keys that read an
@@ -33,6 +34,19 @@ class TableTests(unittest.TestCase):
         self.assertEqual(tuple(table["columns"]), m.COLUMNS)
         self.assertEqual(m.POST_FREEZE_EXPECT, {})
 
+    def test_rows_moved_to_the_full_run(self):
+        """Prereg 5.3: moved rows follow ci_reduction_order one at a time and leave registered counts."""
+        table = m.table()
+        moved = list(m.CI_MOVED_TO_FULL)
+        self.assertEqual(moved, table["ci_reduction_order"][:len(moved)])
+        self.assertTrue(all(m.rows()[rid]["ci"] for rid in moved))
+        ci_now = sum(m.in_ci(r["id"]) for r in table["rows"])
+        self.assertEqual((ci_now, len(table["rows"]) - ci_now), m.ci_counts())
+        self.assertEqual(m.ci_counts(), (89, 20))
+        # test_m4b1_reference_rb (owned by R-B) selects its CI row on the frozen
+        # flag and expects ["RB1"]; moving RB1 must change that test as well.
+        self.assertNotIn("RB1", moved, "moving RB1 also needs test_m4b1_reference_rb.ReferenceRoutine changed")
+
     def test_ledger_counts(self):
         table = m.table()
         counts = {}
@@ -57,6 +71,8 @@ class TableTests(unittest.TestCase):
                 self.assertIn(artefact, m.rows()[source]["provides"])
                 if row["ci"]:
                     self.assertTrue(m.rows()[source]["ci"], (row["id"], source))
+                if m.in_ci(row["id"]):
+                    self.assertTrue(m.in_ci(source), (row["id"], source))
 
     def test_analytic_kernels_of_the_table(self):
         """The kernels handed to the entries are the registered ones (independent of the implementation)."""
@@ -110,7 +126,7 @@ class ExpectedStateTests(unittest.TestCase):
         judged = {kind: sum(c.values()) for kind, c in judgement.counts().items()}
         self.assertEqual(judged, planned)
         if not m.os.environ.get("XPSLOSS_M4B1_ROWS"):
-            self.assertEqual(len(ids), 109 if m.full_run() else 90)
+            self.assertEqual(len(ids), 109 if m.full_run() else m.ci_counts()[0])
             self.assertEqual(planned["state"], len(ids))
             if m.full_run():
                 self.assertEqual(planned, {k: PLANNED_BY_KIND[k] for k in m.OWN_KINDS})

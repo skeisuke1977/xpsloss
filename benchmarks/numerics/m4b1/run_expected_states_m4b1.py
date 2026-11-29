@@ -2,7 +2,8 @@
 
     python benchmarks/numerics/m4b1/run_expected_states_m4b1.py --out RECORD.json [--ci] [--rows A1,A1s]
 
-Without --ci all 109 rows run (the 19 full-only rows included).  The record has,
+Without --ci all 109 rows run (the full-only rows included: 19 registered, plus
+the rows moved under prereg 5.3, tests/m4b1_states.py CI_MOVED_TO_FULL).  The record has,
 per row, the observed state, the time, every judged key of the state test
 (state, identity, exact_zero_or_null, bitwise, replay, diagnostic,
 recomputed_from_report, inequality) and, for the rows with R-A references, the
@@ -26,7 +27,8 @@ sys.path.insert(0, str(ROOT/"tests"))
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", required=True)
-    parser.add_argument("--ci", action="store_true", help="only the 90 rows of the routine run")
+    parser.add_argument("--ci", action="store_true",
+                        help="only the rows of the routine run (90 registered, less the rows moved under prereg 5.3)")
     parser.add_argument("--rows", help="comma separated row ids (debugging; the counts are then partial)")
     args = parser.parse_args(argv)
     if args.ci:
@@ -53,7 +55,8 @@ def main(argv=None):
         out = m.judge_row(row, judgement)
         keys = {f"{key}|{kind}": dict(status=status, detail=detail)
                 for (r, key, kind), (status, detail) in judgement.items.items() if r == rid}
-        item = dict(id=rid, group=row["group"], entry=row["entry"], ci=row["ci"], denominator=row["denominator"],
+        item = dict(id=rid, group=row["group"], entry=row["entry"], ci=row["ci"],
+                    moved_to_full=rid in m.CI_MOVED_TO_FULL, denominator=row["denominator"],
                     expected=row["expect"].get("status"), observed=out.summary(), seconds=out.seconds, keys=keys,
                     not_passed=sorted(k for k, v in keys.items() if v["status"] != "pass"))
         reference_ok = True

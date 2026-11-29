@@ -2,6 +2,7 @@
 
 from fractions import Fraction as Q
 from math import comb, factorial, ulp
+import os
 import sys
 import unittest
 from unittest.mock import patch
@@ -47,6 +48,15 @@ def box_chain(k, model=x.MULTIPLE_LOSS_MODEL_ID, column_shift=0):
     return refs.integrate_orders_reference(kernel, (1., 2.), **kw)
 
 
+# The order-two control at strength 1e-96, captured from 0ed4961/src (before
+# the P2 fix) on one Windows PC with the project venv, in a single KE bin.
+CONTROL_AREAS = (1.3645554695349083e-05, -0.0005846844095945908, 0.0031195234736343404,
+                 0.0008716955616910061, -2.042813183200327e-05, -0.00029869188067287595,
+                 0.000674389514543001, -8.146068744148951e-05, 0.0006763543406618894,
+                 0.003017634654360847, 0.0036939889950227366)
+CONTROL_BINS = (0.003693988995022737, 0.0006763543406618894, 0.003017634654360847)
+
+
 def loss_cdf(n, t):
     """CDF of the sum of n independent unit-width uniforms on [1, 2]."""
     return sum((-1)**j * comb(n, j) * max(Q(t) - n - j, 0)**n
@@ -81,21 +91,38 @@ class OrderUnderflow(unittest.TestCase):
                     target = Q(first.area[c]) * Q(r.order_area_ratio["value"])
                     self.assertLessEqual(abs(sum(map(Q, bins)) - target), sum(map(Q, errors)))
 
-    @unittest.skipUnless(sys.platform == "win32" and np.__version__ == "2.5.5" and scipy.__version__ == "1.18.1",
-                         "captured on main at 0ed4961 with the Windows project venv; "
-                         "recapture the reference values when the dependency versions change")
-    def test_control_values_from_main(self):
-        # Captured on Windows using 0ed4961/src, the review scripts' single KE
-        # bin, and the project venv. Compare packed doubles, including the sign.
-        areas = (1.3645554695349083e-05, -0.0005846844095945908, 0.0031195234736343404,
-                 0.0008716955616910061, -2.042813183200327e-05, -0.00029869188067287595,
-                 0.000674389514543001, -8.146068744148951e-05, 0.0006763543406618894,
-                 0.003017634654360847, 0.0036939889950227366)
-        bins = (0.003693988995022737, 0.0006763543406618894, 0.003017634654360847)
+    def test_control_values_within_errors(self):
+        # Runs everywhere. Another machine may differ from the capture in the
+        # last bits (the GitHub Windows runner did, by 1 ulp, with the same
+        # numpy and scipy; locally, turning off numpy's CPU-dispatched loops
+        # changes the last bits too), but not beyond the returned errors.
         o = spectrum(1e-96, "inverse_window_area", None).orders[1]
-        for c, expected in zip(lp.COLUMNS, areas):
+        for c, expected in zip(lp.COLUMNS, CONTROL_AREAS):
+            self.assertLessEqual(abs(Q(o.area[c]) - Q(expected)), Q(o.area_error[c]), c)
+        for c, expected in zip(lp.COMPONENTS, CONTROL_BINS):
+            self.assertLessEqual(abs(Q(getattr(o, c)[0]) - Q(expected)), Q(getattr(o, c + "_error")[0]), c)
+        # The errors must not grow to pass the checks above: for this control
+        # each is positive and below the requested epsrel (1e-7) of its value,
+        # and the two captured totals hold within 1 % (machines differ there
+        # at about 1e-7 relative).
+        for c in lp.COLUMNS:
+            self.assertTrue(0 < o.area_error[c] <= 1e-7 * abs(o.area[c]), c)
+        for c in lp.COMPONENTS:
+            self.assertTrue(0 < getattr(o, c + "_error")[0] <= 1e-7 * abs(getattr(o, c)[0]), c)
+        self.assertLess(abs(o.area_error["total"] / 2.7198388472306265e-11 - 1), 1e-2)
+        self.assertLess(abs(o.total_error[0] / 3.652633251468792e-11 - 1), 1e-2)
+
+    @unittest.skipUnless(os.environ.get("XPSLOSS_M4B1_BITWISE") == "1" and sys.platform == "win32"
+                         and np.__version__ == "2.5.5" and scipy.__version__ == "1.18.1",
+                         "bitwise control: set XPSLOSS_M4B1_BITWISE=1 on the PC that captured it "
+                         "(Windows, numpy 2.5.5, scipy 1.18.1); recapture on another PC or versions")
+    def test_control_values_from_main(self):
+        # Compare packed doubles, including the sign. The same versions on the
+        # GitHub Windows runner differed by 1 ulp in term_14 (run 46257469999).
+        o = spectrum(1e-96, "inverse_window_area", None).orders[1]
+        for c, expected in zip(lp.COLUMNS, CONTROL_AREAS):
             self.assertEqual(o.area[c].hex(), expected.hex())
-        for c, expected in zip(lp.COMPONENTS, bins):
+        for c, expected in zip(lp.COMPONENTS, CONTROL_BINS):
             self.assertEqual(getattr(o, c)[0].hex(), expected.hex())
         self.assertEqual(o.area_error["total"].hex(), (2.7198388472306265e-11).hex())
         self.assertEqual(o.total_error[0].hex(), (3.652633251468792e-11).hex())
