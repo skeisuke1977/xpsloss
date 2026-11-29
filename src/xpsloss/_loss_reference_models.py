@@ -12,7 +12,7 @@ from ._loss_orders import _adapt
 from ._order_bounds import (
     error_from_parts, exp_bound, log_geometric_factor, log_laplace, log_power, log_up, multiplier_rho, truncation,
 )
-from ._order_quadrature import Polynomials, first_envelopes
+from ._order_quadrature import Polynomials, TINY, first_envelopes
 from ._order_results import first_order, seed_errors
 from ._order_types import MULTIPLE_LOSS_MODEL_ID, MultipleLossConvergenceError, preflight
 from ._single_loss_types import COLUMNS, COMPONENTS, EPS
@@ -43,12 +43,23 @@ def _pack(panels, model):
     return left, right
 
 
+def _divide_order(block, n):
+    divided = block / n
+    small = (block != 0) & (abs(divided) < TINY)
+    for part, c, k in zip(*np.nonzero(small[1:])):
+        divided[part + 1, c, k] = _up(Q(block[part + 1, c, k]) / n)
+    for c, k in zip(*np.nonzero(small[0])):
+        lost = abs(Q(divided[0, c, k]) - Q(block[0, c, k]) / n)
+        divided[3, c, k] = _up(Q(divided[3, c, k]) + lost)
+    return divided
+
+
 def _transform(block, n, model):
     if model == FACTORIAL:
-        block /= n
+        block[:] = _divide_order(block, n)
     elif model == EXCESS:
         # C_n = C_(n-1)*R + g^(*n)/n!, applied to each full kernel.
-        block[:, AUX] /= n
+        block[:, AUX] = _divide_order(block[:, AUX], n)
         block[:, COMP] += block[:, AUX]
     block[0, HOLE] = block[0, TOTAL] - block[0, ELECTRON]
     block[1:, HOLE] = block[1:, TOTAL] + block[1:, ELECTRON]
@@ -195,24 +206,31 @@ def integrate_orders_reference(
     left_panels, right_panels = _pack(panels, model)
     env = first_envelopes(left_panels)
     right = Polynomials(right_panels, first_envelopes(right_panels), slice(None))
+    exponent = 0
     for n in range(2, count + 1):
-        left = Polynomials(left_panels, env, slice(None))
-        left_panels, env, area, local, folded, mesh = _adapt(
-            left,
-            right,
-            window,
-            features,
-            n,
-            s,
-            geometry,
-            m**n,
-            diag,
-            order_inject,
-            order_panel_limit or panel_limit,
-            order_min_panel_width_eV,
-            mass=single.primary_integral if geometry else 0.0,
-            transform=lambda block, n: _transform(block, n, model),
-        )
+        left = Polynomials(left_panels, env, slice(None), exponent)
+        try:
+            left_panels, env, area, local, folded, mesh, exponent = _adapt(
+                left,
+                right,
+                window,
+                features,
+                n,
+                s,
+                geometry,
+                m**n,
+                diag,
+                order_inject,
+                order_panel_limit or panel_limit,
+                order_min_panel_width_eV,
+                mass=single.primary_integral if geometry else 0.0,
+                transform=lambda block, n: _transform(block, n, model),
+            )
+        except (ArithmeticError, ValueError) as exc:
+            raise MultipleLossConvergenceError(
+                "nonfinite_output", order=n, stage="order_refinement", diagnostics=diag
+            ) from exc
+        factor = m**n / Q(2)**exponent
         rho = multiplier_rho(single, n)
         record = dict(order=n, area={}, area_error={}, mesh=mesh)
         for c in COMPONENTS:
@@ -221,7 +239,7 @@ def integrate_orders_reference(
             point_error = sum(
                 (Q(p.right_eV) - Q(p.left_eV)) * sum(map(Q, e[:2, i])) for p, e in zip(left_panels, env)
             )
-            record["area_error"][c] = error_from_parts(area[i], (point_error * m**n, local[i]), rho)[0]
+            record["area_error"][c] = error_from_parts(area[i], (point_error * factor, local[i]), rho)[0]
         if geometry:
             record["outside"] = {"low": {}, "high": {}}
             for c in COMPONENTS:

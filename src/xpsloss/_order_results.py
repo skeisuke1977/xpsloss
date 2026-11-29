@@ -8,7 +8,7 @@ import numpy as np
 from ._fold import _up
 from ._order_bounds import corrected, error_from_parts, multiplier_rho, sensitivity
 from ._order_quadrature import area_terms, edges_of
-from ._order_types import OrderAreas, PARTS, SpectrumOrder
+from ._order_types import MultipleLossConvergenceError, OrderAreas, PARTS, SpectrumOrder
 from ._single_loss_types import COLUMNS, COMPONENTS, EPS
 
 
@@ -107,19 +107,60 @@ def zero_kinds(areas, structural):
     return {c: ("exact_zero" if structural else "rounded_zero") if x == 0 else None for c, x in areas.items()}
 
 
-def balances(orders, single, geometry, ratio):
-    """Residuals of the area product, charge decomposition and detector mass identities."""
+def balances(orders, single, geometry, ratio, *, zero, diagnostics):
+    """Record all residuals. Raise order_balance_violated when the area product
+    or detector mass residual of a nonstructural order exceeds its error bound.
+    """
     report = {}
+    diagnostics["balance"] = report
+    r = Q(ratio["value"])
+    # The reported radius already includes rounding of r and of its interval ends.
+    upper_r = abs(r) + Q(ratio["error"])
+    m = Q(single.multiplier_A)
+    if geometry:
+        mass = Q(single.primary_integral)
+        exact_mass = sum(f for _, f in geometry.lines) + sum((b - a) * d for a, b, d in geometry.bins)
+
+    def record(identity, column, residual, bound):
+        row[identity][column] = float(residual)
+        if not zero and abs(residual) > bound:
+            raise MultipleLossConvergenceError(
+                "order_balance_violated", order=o.order, stage="order_balance",
+                identity=identity, column=column, residual=float(residual),
+                bound=_up(bound), diagnostics=diagnostics,
+            )
+
     for o in orders:
         if o.order == 1:
             continue
-        power = Q(ratio["value"]) ** (o.order - 1)
-        row = dict(area_product={c: float(Q(o.area[c]) - Q(orders[0].area[c]) * power) for c in COLUMNS})
+        power = r ** (o.order - 1)
+        upper_power = upper_r ** (o.order - 1)
+        row = report[o.order] = dict(area_product={})
+        for c in COLUMNS:
+            w = Q(orders[0].area[c])
+            error = Q(o.area_error[c])
+            if not zero:
+                # The seed includes EPS*abs(w), which can be less than the
+                # actual output rounding when w is subnormal or rounds to zero.
+                cast = abs(w - m * Q(single.window_area[c]))
+                first_error = Q(orders[0].area_error[c]) + max(0, cast - Q(EPS) * abs(w))
+                error += (first_error * upper_power
+                          + abs(w) * (upper_power - abs(power))
+                          + Q(math.ulp(o.area[c])) / 2)
+            record("area_product", c, Q(o.area[c]) - w * power, error)
         if geometry:
             row["region_sum"] = {}
             for c in COMPONENTS:
                 terms = (o.outside["low"][c], *getattr(o, c), o.outside["high"][c])
-                row["region_sum"][c] = float(sum(map(Q, terms)) - Q(single.primary_integral) * Q(o.area[c]))
+                area = Q(o.area[c])
+                error = Q(0)
+                if not zero:
+                    key = c + "_error"
+                    errors = (o.outside["low"][key], *getattr(o, key), o.outside["high"][key])
+                    error = (sum(map(Q, errors)) + sum(Q(math.ulp(v)) / 2 for v in terms)
+                             + abs(exact_mass) * (Q(o.area_error[c]) + Q(math.ulp(o.area[c])) / 2)
+                             + abs(exact_mass - mass) * abs(area))
+                record("region_sum", c, sum(map(Q, terms)) - mass * area, error)
             row["components"] = {}
             for i, name in enumerate(geometry.names):
                 if name.startswith("outside"):
@@ -128,7 +169,6 @@ def balances(orders, single, geometry, ratio):
                 else:
                     total, electron, hole = (getattr(o, c)[i - 1] for c in COMPONENTS)
                 row["components"][name] = float(Q(total) - Q(electron) - Q(single.hole_charge) * Q(hole))
-        report[o.order] = row
     return report
 
 

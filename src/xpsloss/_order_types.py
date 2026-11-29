@@ -32,6 +32,8 @@ class _OrderFailure:
             setattr(self, field, details.get(field))
         if reason == "invalid_energy_axis":
             self.field, self.detail = details.get("field"), details.get("detail")
+        elif reason == "order_balance_violated":
+            self.identity, self.residual, self.bound = (details[k] for k in ("identity", "residual", "bound"))
         elif reason == "axis_conversion_not_injective":
             self.binding_eV, self.kinetic_eV, self.roles = (details.get(k) for k in ("binding_eV", "kinetic_eV", "roles"))
         message = reason

@@ -9,7 +9,10 @@ import numpy as np
 from . import _fold, _loss_panels as lp
 from ._binding_axis import convert
 from ._order_bounds import ratio_record, truncation
-from ._order_quadrature import Polynomials, area_terms, build_panel, first_envelopes, mandatory_knots, minimum
+from ._order_quadrature import (
+    Polynomials, ScaledPanels, _tiny_product, area_terms, build_panel, convolution_units,
+    first_envelopes, mandatory_knots, minimum,
+)
 from ._order_results import balances, first_order, higher_order, seed_errors, spectrum_sum
 from ._order_types import (
     MULTIPLE_LOSS_MODEL_ID,
@@ -27,7 +30,9 @@ def _order_cell(panel, parts, left, right, g0, g1, multiplier_power):
     width = right - left
     scale = width * norm
     values = panel.values[_fold.COMP_INDEX]
-    folded = [multiplier_power * scale * Q(v) for v in values @ weights]
+    centers = values @ weights
+    folded = [multiplier_power * scale * Q(v) for v in centers]
+    tiny = _tiny_product(values, weights, values * weights).any(axis=1)
     # Use the same numerical weights as the single-loss fold. Keep all error
     # products in panel units, even when an individual product is subnormal.
     abs_weights = list(map(Q, abs(weights)))
@@ -40,6 +45,9 @@ def _order_cell(panel, parts, left, right, g0, g1, multiplier_power):
         )
         uncertain = (abs(Q(v)) + Q(e) for v, e in zip(values[j], parts["local"][i]))
         rounding = 48 * Q(EPS) * sum(v * w for v, w in zip(uncertain, abs_products))
+        if tiny[j]:
+            exact_center = sum(Q(v) * Q(w) for v, w in zip(values[j], weights))
+            rounding += abs(Q(centers[j]) - exact_center)
         interpolation = min(width * Q(panel.coeff_diff[i]), Q(panel.interpolation[i]))
         local_error = (
             scale * (local + Q(panel.verification[i]) + rounding + coord_error * Q(slope[j]))
@@ -175,6 +183,8 @@ def _adapt(
     mass=0.0,
     transform=None,
 ):
+    left, right, exponent = convolution_units(left, right)
+    factor /= Q(2)**exponent
     knots = mandatory_knots(features, window, n, order_limit)
     bounds = list(pairwise(knots))
     cache = {}
@@ -220,8 +230,8 @@ def _adapt(
             for pair in bounds
         ]
         panels, envelopes, parts = zip(*items)
-        local = np.array([area_terms(p) for p in panels])
         panel_areas = [p.values @ (lp.CC * ((p.right_eV - p.left_eV) / 2)) for p in panels]
+        local = np.array([area_terms(p, area=a) for p, a in zip(panels, panel_areas)])
         areas = [factor * sum(map(Q, col)) for col in zip(*panel_areas)]
         split = np.zeros(len(panels), dtype=bool)
         physical_local = np.array([[factor * Q(v) for v in terms] for terms in local])
@@ -288,6 +298,8 @@ def _adapt(
                 cells=cells,
                 quadrature_points=resources["quadrature_points_total"] - start,
             )
+            if exponent:
+                mesh["panel_scale_exponent"] = exponent
             return (
                 list(panels),
                 np.array(envelopes),
@@ -295,6 +307,7 @@ def _adapt(
                 local_error,
                 folded,
                 mesh,
+                exponent,
             )
         if len(panels) + split.sum() > order_limit:
             raise MultipleLossConvergenceError(
@@ -376,7 +389,8 @@ def _orders(
                 mesh = _empty_mesh()
                 panel_map[n] = []
             else:
-                prev_norm = [m ** (n - 1) * v for v in left.norms()]
+                prev_factor = m ** (n - 1) / Q(2)**left.exponent
+                prev_norm = [prev_factor * v for v in left.norms()]
                 inherited, propagated = [], []
                 for norm, (ei, ep, el) in zip(prev_norm, zip(*prev_errors)):
                     inherited.append(rnorm * ei + norm * er + (ei + ep + el) * er)
@@ -392,7 +406,7 @@ def _orders(
                         )
                     _judge_inherited(rows, n, phi, settings, mass, m, diagnostics)
 
-                panels, env, values, local, folded, mesh = _adapt(
+                panels, env, values, local, folded, mesh, exponent = _adapt(
                     left,
                     right,
                     single.loss_window_eV,
@@ -408,8 +422,8 @@ def _orders(
                     judge,
                     mass,
                 )
-                panel_map[n] = panels
-                left = Polynomials(panels, env, slice(None))
+                panel_map[n] = ScaledPanels(panels, exponent) if exponent else panels
+                left = Polynomials(panels, env, slice(None), exponent)
                 prev_errors = [inherited, propagated, local]
                 parts = [list(map(_fold._up, part)) for part in prev_errors]
             orders.append(
@@ -504,7 +518,7 @@ def finish(
             order_min_panel_width_eV,
         )
         ratio = ratio_record(single)
-        diag["balance"] = balances(orders, single, geometry, ratio)
+        balances(orders, single, geometry, ratio, zero=zero, diagnostics=diag)
     except (ArithmeticError, ValueError) as exc:
         raise MultipleLossConvergenceError(
             "nonfinite_output", order=n, stage="after_first_order", diagnostics=diag
@@ -623,6 +637,13 @@ def integrate_orders(
     order_min_panel_width_eV=None,
     energy_axis=None,
 ):
+    """Return the result and panels by order. ScaledPanels explicitly tags nonzero
+    binary exponents. The order_inject hook uses unmultiplied binary64 values
+    and errors and fails with nonfinite_output if a change to or from those
+    units would lose bits. On a scaled order, mesh["local_area_terms"] uses
+    2**exponent times unmultiplied panel units. Multiplying these terms by
+    m**n * 2**(-exponent) gives the units of area_error_parts["local"].
+    """
     display = None
     if energy_axis is not None:
         display = convert(energy_axis, primary, output_edges_eV)
@@ -686,6 +707,12 @@ def convolve_panels(
     order_epsabs_fraction=1e-9,
     order_panel_limit=400,
 ):
+    """Return unmultiplied panels, or ScaledPanels when an order needs a binary exponent.
+
+    An order needs one when a peak of either convolved side, or their product,
+    leaves [2**-512, 2**960] (see convolution_units); its values are then the
+    unmultiplied values times 2**exponent.
+    """
     from ._order_types import ORDER_DEFAULTS
 
     window = lp.checked_window(loss_window_eV)
@@ -694,17 +721,18 @@ def convolve_panels(
     env = first_envelopes(first_panels)
     right = Polynomials(first_panels, env, slice(0, 1))
     panels = first_panels
+    exponent = 0
     result = {1: panels}
     diag = dict(resources=dict(quadrature_points_total=0, cells_max=0))
     for n in range(2, max_order + 1):
         try:
-            panels, env, *_ = _adapt(
-                Polynomials(panels, env, slice(None)), right, window, features, n, settings,
+            panels, env, _, _, _, _, exponent = _adapt(
+                Polynomials(panels, env, slice(None), exponent), right, window, features, n, settings,
                 None, Q(1), diag, None, order_panel_limit, None,
             )
         except (ArithmeticError, ValueError) as exc:
             raise MultipleLossConvergenceError(
                 "nonfinite_output", order=n, stage="order_refinement", diagnostics=diag
             ) from exc
-        result[n] = panels
+        result[n] = ScaledPanels(panels, exponent) if exponent else panels
     return result

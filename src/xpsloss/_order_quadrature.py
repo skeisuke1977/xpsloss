@@ -1,6 +1,8 @@
 """Quadrature on intersections of two Chebyshev panels (M4b design 6.1)."""
 
 from bisect import bisect_left, bisect_right
+from copy import copy
+from dataclasses import dataclass
 from fractions import Fraction as Q
 from itertools import count, islice, pairwise
 import math
@@ -9,11 +11,31 @@ import numpy as np
 from numpy.polynomial import chebyshev as cheb
 from numpy.polynomial.legendre import leggauss
 
+from ._fold import _up
 from ._loss_panels import CC, Panel, _nodes
 from ._order_types import MultipleLossConvergenceError
 from ._single_loss_types import EPS
 
 GAUSS, WEIGHT = leggauss(17)
+TINY = np.finfo(float).tiny
+
+
+@dataclass
+class ScaledPanels:
+    """Every value and error in panels equals its unmultiplied value times 2**exponent."""
+
+    panels: list
+    exponent: int
+
+
+def exact_shift(values, shift):
+    """A change of panel units must preserve every input bit of significance."""
+    with np.errstate(over="raise", under="ignore"):
+        scaled = np.ldexp(values, shift)
+        if shift < 0 and np.any((values != 0) & (abs(scaled) < np.finfo(float).tiny)):
+            if np.any(np.ldexp(scaled, -shift) != values):
+                raise ArithmeticError("panel units cannot represent the requested values exactly")
+    return scaled
 
 
 def mandatory_knots(features, window, order, limit):
@@ -44,15 +66,30 @@ def edges_of(panels):
     return [panels[0].left_eV, *(p.right_eV for p in panels)]
 
 
-def area_terms(panel):
+def area_terms(panel, *, area=None):
     width = panel.right_eV - panel.left_eV
     weights = CC * (width / 2)
-    return (
+    terms = (
         panel.interpolation
         + width * panel.verification
         + panel.errors @ weights
         + 12 * EPS * (abs(panel.values) @ weights)
     )
+    if area is not None:
+        # A positive pointwise enclosure can disappear in the CC dot/width.
+        # Reconstruct only the affected column, in the same units as the panel.
+        small = _tiny_product(panel.values, weights, panel.values * weights).any(axis=1)
+        small |= _tiny_product(panel.errors, weights, panel.errors * weights).any(axis=1)
+        small |= _tiny_product(width, panel.verification, width * panel.verification)
+        if small.any():
+            exact_weights = [Q(width) * Q(v) / 2 for v in CC]
+            for j in np.flatnonzero(small):
+                weighted = [Q(y) * w for y, w in zip(panel.values[j], exact_weights)]
+                error = (Q(panel.interpolation[j]) + Q(width) * Q(panel.verification[j])
+                         + sum(Q(e) * w for e, w in zip(panel.errors[j], exact_weights))
+                         + 12 * Q(EPS) * sum(map(abs, weighted)) + abs(Q(area[j]) - sum(weighted)))
+                terms[j] = max(terms[j], _up(error))
+    return terms
 
 
 def first_envelopes(panels):
@@ -70,7 +107,8 @@ def affine_abs_mean(left, right):
 
 
 class Polynomials:
-    def __init__(self, panels, envelopes, columns):
+    def __init__(self, panels, envelopes, columns, exponent=0):
+        self.exponent = exponent
         self.edges = edges_of(panels)
         self.ratios = [x.as_integer_ratio() for x in self.edges]
         self.coeff = np.stack([p.coefficients[columns] for p in panels])
@@ -79,6 +117,13 @@ class Polynomials:
         self.amplitude = np.sum(abs(self.coeff), axis=2)
         self.slope = abs(self.coeff) @ (np.arange(17) ** 2)
         self.sign_known = abs(self.coeff[:, :, 0]) >= abs(self.coeff[:, :, 1]) + self.remainder
+
+    def shifted(self, shift):
+        result = copy(self)
+        result.exponent += shift
+        for field in ("coeff", "envelope", "remainder", "amplitude", "slope"):
+            setattr(result, field, exact_shift(getattr(self, field), shift))
+        return result
 
     def abs_mean(self, indices, center, half, signed):
         coeff = self.coeff[indices]
@@ -95,6 +140,19 @@ class Polynomials:
         absolute = self.abs_mean(np.arange(n), np.zeros(n), np.ones(n), mean)
         widths = [Q(b) - Q(a) for a, b in pairwise(self.edges)]
         return [sum(Q(v) * w for v, w in zip(column, widths)) for column in absolute.T]
+
+
+def convolution_units(left, right):
+    """Select one common unit for all columns of an order, including its envelopes."""
+    peaks = [max(p.amplitude.max(), p.envelope.max()) for p in (left, right)]
+    peak_product = Q(peaks[0]) * Q(peaks[1])
+    # A large operand can hide a tiny partner, and two moderate operands can
+    # have a tiny product. Check both peaks and their exact product, leaving
+    # upper headroom for slopes and error products. Peaks use the coefficient
+    # L1 sums and envelopes. Individual nodes and areas can be much smaller.
+    if peak_product and not all(2.**-512 <= v <= 2.**960 for v in (*peaks, peak_product)):
+        left, right = (p.shifted(-math.frexp(peak)[1]) for p, peak in zip((left, right), peaks))
+    return left, right, left.exponent + right.exponent
 
 
 def integer_edges(ratios, denominator):
@@ -132,6 +190,39 @@ def intersections(left, right, nodes):
                 j += 1
 
 
+def _tiny_product(a, b, product):
+    return (a != 0) & (b != 0) & (abs(product) < TINY)
+
+
+def _subnormal_errors(cells, mask, width, lv, rv, al, ar, el, er, la, ra, ls, rs):
+    """Enclose the actual gradual-underflow loss before summing positive-width cells.
+
+    Re-evaluate the affected Gauss sum and positive error products as rationals.
+    The difference from the stored cell value includes product, dot and width
+    rounding, even when every stored product is zero. Round the bound outward.
+    """
+    weights = tuple(Q(w) / 2 for w in WEIGHT)
+    for i, c in zip(*np.nonzero(mask)):
+        j = 0 if rv.shape[1] == 1 else c
+        w = Q(width[i])
+        center = sum(Q(a) * Q(b) * g for a, b, g in zip(lv[i, c], rv[i, j], weights))
+        ei, ep, ec = map(Q, el[i, :, c])
+        inherited = (Q(al[i, c]) + ei + ep + ec) * Q(er[i, j]) + ei * Q(ar[i, j])
+        propagated = (ep + ec) * Q(ar[i, j])
+        a, b = Q(la[i, c]), Q(ra[i, j])
+        rounding = Q(EPS) * (128 * a * b + 4 * (Q(ls[i, c]) * b + a * Q(rs[i, j])))
+        # A 17-term polynomial dot has at most 33 roundings. If an operand
+        # itself is subnormal, cover their absolute errors in the product too.
+        u = Q(math.ulp(0.0)) / 2
+        da = 33 * u if 0 < a < TINY else 0
+        db = 33 * u if 0 < b < TINY else 0
+        rounding += da * (b + db + Q(er[i, j])) + db * (a + ei + ep + ec)
+        cells[1][i, c] = max(cells[1][i, c], _up(w * inherited))
+        cells[2][i, c] = max(cells[2][i, c], _up(w * propagated))
+        local = w * rounding + abs(w * center - Q(cells[0][i, c]))
+        cells[3][i, c] = max(cells[3][i, c], _up(local))
+
+
 def _quadrature(left, right, nodes, charge):
     cells = intersections(left, right, nodes)
     out = np.zeros((4, len(nodes), left.coeff.shape[1]))
@@ -147,16 +238,37 @@ def _quadrature(left, right, nodes, charge):
         al = left.abs_mean(i, x, hx, (lv @ WEIGHT) * 0.5)
         ar = right.abs_mean(j, y, hy, (rv @ WEIGHT) * 0.5)
         el, er = left.envelope[i], right.envelope[j, 0]
-        inh = (al + el.sum(axis=1)) * er + el[:, 0] * ar
-        prop = (el[:, 1] + el[:, 2]) * ar
+        uncertain_left = al + el.sum(axis=1)
+        right_error, left_error = uncertain_left * er, el[:, 0] * ar
+        inh = right_error + left_error
+        previous = el[:, 1] + el[:, 2]
+        prop = previous * ar
         # Coordinate, polynomial evaluation and quadrature roundoff, including
         # signed cancellation in an individual convolution.
         rounding = EPS * (
             128 * left.amplitude[i] * right.amplitude[j]
             + 4 * (left.slope[i] * right.amplitude[j] + left.amplitude[i] * right.slope[j])
         )
-        for result, values in zip(out, (mean, inh, prop, rounding)):
-            np.add.at(result, k, width[:, None] * values)
+        terms = (mean, inh, prop, rounding)
+        widths = width[:, None]
+        cellsums = [widths * term for term in terms]
+        small = _tiny_product(lv, rv, product).any(axis=2)
+        # A normal node product can underflow under a small Gauss weight.
+        small |= ((product != 0) & (abs(product) < TINY / WEIGHT)).any(axis=2)
+        small |= _tiny_product(uncertain_left, er, right_error)
+        small |= _tiny_product(el[:, 0], ar, left_error)
+        small |= _tiny_product(previous, ar, prop)
+        la, ra = left.amplitude[i], right.amplitude[j]
+        small |= _tiny_product(la, ra, rounding)
+        small |= ((la > 0) & (la < TINY) & ((ra != 0) | (er != 0)))
+        small |= ((ra > 0) & (ra < TINY) & (uncertain_left != 0))
+        for term, cell in zip(terms, cellsums):
+            small |= _tiny_product(widths, term, cell)
+        if small.any():
+            _subnormal_errors(cellsums, small, width, lv, rv, al, ar, el, er,
+                              la, ra, left.slope[i], right.slope[j])
+        for result, cell in zip(out, cellsums):
+            np.add.at(result, k, cell)
         charge(17 * len(batch))
     return out.transpose(0, 2, 1)
 
@@ -172,8 +284,15 @@ def build_panel(left, right, bounds, order, charge, inject, transform=None):
         transform(result, order)
     inter, ver = result[:, :, :17], result[:, :, 17:]
     if inject is not None:
+        exponent = left.exponent + right.exponent
         for block, role, positions in ((inter, "interpolation", nodes), (ver, "verification", check)):
-            block[0], block[3] = inject(order, role, bounds, positions, block[0], block[3])
+            values, errors = block[0], block[3]
+            if exponent:
+                values, errors = exact_shift(values, -exponent), exact_shift(errors, -exponent)
+            values, errors = inject(order, role, bounds, positions, values, errors)
+            if exponent:
+                values, errors = exact_shift(values, exponent), exact_shift(errors, exponent)
+            block[0], block[3] = values, errors
     p = Panel.from_lobatto(*bounds, inter[0], inter[3])
     p.check(ver[0], ver[3])
     env = result[1:].max(axis=2)
