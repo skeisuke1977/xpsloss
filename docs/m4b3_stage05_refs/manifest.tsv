@@ -1,0 +1,117 @@
+相対パス	バイト数	SHA-256	区分	公開の判定	理由
+work/consult/m4b/trial/proto/common.py	2384	c6bfb4d8ab4ea31d93660db944528f5009b9671cf8b8593a8767184da50a777e	計算のコード	yes	自作の計算・検算・集計の処理。
+work/consult/m4b3/cmp/critique_codex.md	32446	60960bdbd469ae2289966baba49882ee5ac87fd5fe1275bdb9e2069e35763183	記録	owner	文献著者の姓・氏名を明記（116 行）。文献への帰属表示として掲載範囲を確認する。
+work/consult/m4b3/cmp/critique_fable.md	36200	f2ad8dc247971a483bc64c14df21b289e9130b8f45f3ae933959b67f850e32c5	記録	owner	文献著者の姓・氏名を明記（128 行）。文献への帰属表示として掲載範囲を確認する。
+work/consult/m4b3/cmp/critique_fable/fam.py	2092	a63fb4d5388720f98b24a1c389d0e14e6a82b82a252218979da8ef7e7a1f95f8	計算のコード	yes	自作の計算・検算・集計の処理。
+work/consult/m4b3/cmp/critique_fable/items.py	630	0b383cb77557e5c5a03abf8c7b0e00df304f8cd9151bc8cf6155b8e20fb963c3	計算のコード	yes	自作の計算・検算・集計の処理。
+work/consult/m4b3/cmp/critique_fable/peek.py	508	fbb95ddcfd1a1f403a504946dbe6288cb3ade835a11d8c8310f8a8fc4aa4feef	計算のコード	yes	自作の計算・検算・集計の処理。
+work/consult/m4b3/cmp/critique_fable/peek2.py	619	51873c061f9c1e39d901931da560593500a0a4fe2691a17a553fc2bdbb3e0d1f	計算のコード	yes	自作の計算・検算・集計の処理。
+work/consult/m4b3/cmp/critique_fable/peek3.py	566	3c3f269ffc9508a5649b8eb37fe3be6a8ea8db6a194bdd5c09993d34e4445fb4	計算のコード	yes	自作の計算・検算・集計の処理。
+work/consult/m4b3/cmp/critique_fable/peek4.py	611	cf03b6775041d0eecab8515adfb064825f2f6e622258632cc6eff712dfd199fb	計算のコード	yes	自作の計算・検算・集計の処理。
+work/consult/m4b3/cmp/critique_fable/refu.py	1928	f0c781333065ffef22b8698f9ba56dc71135c2591071e5a6408eb8d1731938ad	計算のコード	yes	自作の計算・検算・集計の処理。
+work/consult/m4b3/cmp/disc_manifest_before_addendum1.txt	76946	7a3544405be1ae70aa0ea6eb0cedbcc0fa87980dafcc7c9fcdfda056ed174b11	記録	yes	相対ファイル名とその時点の SHA-256。
+work/consult/m4b3/cmp/disc_manifest_before_addendum2.txt	107598	369e0803575fd20ed858798bb532d91ee94134e2973a8b349627f15c218809e0	記録	yes	相対ファイル名とその時点の SHA-256。
+work/consult/m4b3/cmp/plan_v1.md	17177	7e56d302e96d7267557de2285b1aa0251a7e22ef10f83536703d31ec956293d9	記録	owner	利用者名入り絶対パス 1 箇所（初出 120 行）。原本公表かパスを伏せた別版かを決める。
+work/consult/m4b3/cmp/plan_v2.md	37010	8ce6112afc2c7694d0266df5ff66582b52d0084586e68747e8b4861bdfdbeed9	記録	owner	文献著者の姓・氏名を明記（184 行）。文献への帰属表示として掲載範囲を確認する。
+work/consult/m4b3/cmp/prereg_draft1.md	43901	5a8883c66d41b7ed96d461718203b2e1a0ab86912b48d5575ce2cbbb56789aac	記録	owner	文献著者の姓・氏名を明記（145 行）。文献への帰属表示として掲載範囲を確認する。
+work/consult/m4b3/cmp/prereg_draft2.md	63886	dc4eef50cdbf4ac2a2299603320bd92d7d2bb1ad4e99bb877033fd681bcef385	規則の元	owner	文献著者の姓・氏名を明記（166 行）。文献への帰属表示として掲載範囲を確認する。
+work/consult/m4b3/cmp/prereg_review1_codex.md	56770	b8b050af66b8fa57cb306059749c76ce7641b7504d2636f29543b528872d9b0d	記録	owner	文献著者の姓・氏名を明記（76 行）。文献への帰属表示として掲載範囲を確認する。
+work/consult/m4b3/cmp/prereg_review1_codex/budget.py	6777	5fb7ca4045cd6cc5a4107d80744062856e66a27d200b4a944ff3ac7a399202d6	計算のコード	yes	自作の計算・検算・集計の処理。
+work/consult/m4b3/cmp/prereg_review1_fable.md	35471	fda19ee40d7f507cb4e3ab8bc0e2d8a96edd3b9d7c71bdad8926b030b5fc28d8	記録	owner	文献著者の姓・氏名を明記（142 行）。文献への帰属表示として掲載範囲を確認する。 複数の原文・図説の抜粋を含む。引用の範囲と出典表示を確認する。
+work/consult/m4b3/cmp/prereg_review1_fable/box_items.log	23870	dcfc7a2b6ec806ff7246c906ae974af1fbd08548547b6b01b5d5e3c2325e3cf2	記録	yes	合成計算の経過・出力の記録。
+work/consult/m4b3/cmp/prereg_review1_fable/box_items.py	7599	c2055346cb409ea5fe52e8e2db616d779202fb4e910581cb5accc878ff40afcf	計算のコード	yes	自作の計算・検算・集計の処理。
+work/consult/m4b3/cmp/prereg_review1_fable/box_items2.log	9298	b144189db5a46358841d1b7afb176ee42f7e41eb22b20f719d1ca80a30d639f3	記録	yes	合成計算の経過・出力の記録。
+work/consult/m4b3/cmp/prereg_review1_fable/box_items2.py	6237	a49962d669c00b230c5b49b1ce90db3c8648e4df2ee682a7f2c9df74632a3ffc	計算のコード	yes	自作の計算・検算・集計の処理。
+work/consult/m4b3/cmp/prereg_review2_codex.md	38260	ad70e5eb6a967521ef4fa60c6f7b9504f31cdf64a942830434b2e0b342002875	規則の元	owner	文献著者の姓・氏名を明記（3 行）。文献への帰属表示として掲載範囲を確認する。
+work/consult/m4b3/cmp/prereg_review2_fable.md	23445	ff188a77cff303a8c22f5a2862baee37fd831886dc336dc0e8f5555b6003140c	規則の元	owner	文献著者の姓・氏名を明記（172 行）。文献への帰属表示として掲載範囲を確認する。
+work/consult/m4b3/cmp/prereg_review2_fable/base_scen.log	3811	ea8f698831b4828664aa28e508c665f317f16bafe1cf3ca3663d0c69d68b1a31	記録	yes	合成計算の経過・出力の記録。
+work/consult/m4b3/cmp/prereg_review2_fable/base_scen.py	6386	f7df42284f1b90a3affcebba590531bd7b3c869d1e88e6f84b296a4ee634401e	計算のコード	owner	利用者名入り絶対パス 1 箇所（初出 9 行）。原本公表かパスを伏せた別版かを決める。
+work/consult/m4b3/cmp/prereg_review2_fable/rip.log	2061	43ed22967ba68703c999c611a1e5acd2a01104aeb659a62b3a42cc0634b4d0ac	記録	yes	合成計算の経過・出力の記録。
+work/consult/m4b3/cmp/prereg_review2_fable/rip.py	1802	0383d02128c7462428acacaea483cfa2adbad4fcea21babd63af9b90b43cb1fc	計算のコード	yes	自作の計算・検算・集計の処理。
+work/consult/m4b3/cmp/prereg_review2_fable/rip2.log	2253	0bcf0a564209dd614b9a42e3797f0fa7d8df1b1f4382fd7ff55c21c6fdae3382	記録	yes	合成計算の経過・出力の記録。
+work/consult/m4b3/cmp/prereg_review2_fable/rip2.py	1687	1dbe5eb7cdc5ffc953b8eadc6208fa5e32391c3dca39582c701c81bfa8884731	計算のコード	yes	自作の計算・検算・集計の処理。
+work/consult/m4b3/cmp/prereg_review2_fable/vb_tail.log	3395	2ec16ff7e3225aa42ce07a5cb1b2e0a3ab4758427433cb0b55653d3dd346048a	記録	yes	合成計算の経過・出力の記録。
+work/consult/m4b3/cmp/prereg_review2_fable/vb_tail.py	5116	3a15da5833cae6d0d5a9a1d2bab379ec34f144b508682613cf65b1e448103d26	計算のコード	owner	利用者名入り絶対パス 1 箇所（初出 18 行）。原本公表かパスを伏せた別版かを決める。
+work/consult/m4b3/cmp/prereg_review2_fable/vb_tail2.log	2516	b10e3e264ee91da9d438afeef0d816ed36791e025c360b2e4832fa91ea03ac16	記録	yes	合成計算の経過・出力の記録。
+work/consult/m4b3/cmp/prereg_review2_fable/vb_tail2.py	2954	fa9abd9eb229453bb1cd6fda018820dd2b830c0857c10a58b0ed06573f73f031	計算のコード	yes	自作の計算・検算・集計の処理。
+work/consult/m4b3/cmp/sources_fable.md	12366	c3ab18e4a1d957a13bb3fc8cf3eeba8615acb67ba0bb6edf4b93e9045b049390	記録	no	公開しない。ハッシュだけ。論文表の複数行を組ごとに転記（35–41、68 行）、原文の引用が集中（97–111 行）。利用者名入り絶対パス 1 箇所（3 行）と書誌の個人名も含む。
+work/consult/m4b3/cmp/stage05_protocol_draft1.md	12581	5b2187d28cbe55f9ee49bd2c131032dd9ba93d3a1d5a80dd4160af632b806913	記録	yes	取得前の自作の計画・履歴・レビュー。
+work/consult/m4b3/cmp/stage05_protocol_draft2.md	24068	20d7a9a88178950997edff1c0da6cf25e02aee5766b19369bb0f8b71b0a804c1	記録	yes	取得前の自作の計画・履歴・レビュー。
+work/consult/m4b3/cmp/stage05_protocol_draft3.md	32340	8100d14ea2260f913210fab0e6592d8078c6605a95c35735d58adbab56a7e19b	記録	yes	取得前の自作の計画・履歴・レビュー。
+work/consult/m4b3/cmp/stage05_review1_codex.md	11461	1f744185a176e69755a849d2eb1248c1eb113282614c108212cac77193f91d29	記録	yes	取得前の自作の計画・履歴・レビュー。
+work/consult/m4b3/cmp/stage05_review1_fable.md	20740	3085cb80c3ad37004128abec4a10e66fe50d2ffedd7bb3f4f269c20ee2f4b6aa	記録	yes	取得前の自作の計画・履歴・レビュー。
+work/consult/m4b3/cmp/stage05_review1_fable/chk.log	1906	674d0fa7c79abfd1c92af791b9a064ccea1ace4102b84b31a5e8249e3b65364e	記録	yes	合成計算の経過・出力の記録。
+work/consult/m4b3/cmp/stage05_review1_fable/chk.py	4534	ad78cd7ac3dffd647c5684cdffce5d9bd4e4af6f456b816c24e8c1749c82c7ae	計算のコード	yes	自作の計算・検算・集計の処理。
+work/consult/m4b3/cmp/stage05_review2_codex.md	9852	6abea3bcdc0c68f87779d794d0ba6db6f9b228cc6e1d49baf3ae43cd1d97a822	記録	yes	取得前の自作の計画・履歴・レビュー。
+work/consult/m4b3/cmp/stage05_review2_fable.md	11428	6ae7b07dd09d364b56fcd823cf6761c66463d0c13d94d106b36a823cc1e3164b	記録	yes	取得前の自作の計画・履歴・レビュー。
+work/consult/m4b3/disc/checks_orchestrator/addendum1_indep.json	37753	2da90217a5ce2cd9595dcfad2dcf7b456edf8888f2f9f26276d3ed3407a59ddd	計算の出力・集計	yes	著者側の計算値、集計または検算結果。
+work/consult/m4b3/disc/checks_orchestrator/addendum1_indep.log	1462	c765f90149ec86ca343f6a98044e36c5e23ac9d56c57d5c4e4e03e3463bf96a9	記録	yes	合成計算の経過・出力の記録。
+work/consult/m4b3/disc/checks_orchestrator/addendum1_indep.py	9956	e2f13235f9911ff1a85af0ebb6cb0875d462bbc4c588dea0c700e940618ab7ca	計算のコード	yes	自作の計算・検算・集計の処理。
+work/consult/m4b3/disc/checks_orchestrator/addendum2_indep.json	23540	6bf491349ef6dcbb2b3a20aef342877a53e435d0cf6fcc7131e917878d3b1cdc	計算の出力・集計	yes	著者側の計算値、集計または検算結果。
+work/consult/m4b3/disc/checks_orchestrator/addendum2_indep.log	4145	196dc6d72bb24193524eb86461e9f36d309ef4244ae6f1c66a1634517d666d83	記録	yes	合成計算の経過・出力の記録。
+work/consult/m4b3/disc/checks_orchestrator/addendum2_indep.py	10291	895248ceb14370db45ee373568cd8a11c32a6e93cd02fd65480e01677fbb4181	計算のコード	yes	自作の計算・検算・集計の処理。
+work/consult/m4b3/disc/checks_orchestrator/k5_result.json	565	e0656c0a90b38ff6b646b8e66bf2b8dfea47662540101405b7b4751b88c75a68	計算の出力・集計	yes	著者側の計算値、集計または検算結果。
+work/consult/m4b3/disc/checks_orchestrator/k7_scan.py	4275	3e488e0e5bdd3f76dc586bb66477aa83d1420b64fe31ebf7822517d166bf8513	計算のコード	owner	利用者名入り絶対パス 1 箇所（初出 17 行）。原本公表かパスを伏せた別版かを決める。
+work/consult/m4b3/disc/checks_orchestrator/k7_scan_after6.json	339355	ee31a0152d845263858a73601e44e72cead993a2965c1fe58471894956b01bff	計算の出力・集計	yes	著者側の計算値、集計または検算結果。
+work/consult/m4b3/disc/checks_orchestrator/k7_scan_after6.log	73	237345966654695c22d16204e6b40feb0c3dd0a2ae3e13977554d2a47d659469	記録	yes	合成計算の経過・出力の記録。
+work/consult/m4b3/disc/checks_orchestrator/k7_scan_full.json	344054	e7dc907e4504037645050b8bb52fc9534c236b2ee799e9702a8d1470573e82dc	計算の出力・集計	yes	著者側の計算値、集計または検算結果。
+work/consult/m4b3/disc/checks_orchestrator/k7_scan_full.log	723	bfc0992d67e91b093241cbb98ec035271d0e679de02948c1d50cf8c80b1003e2	記録	yes	合成計算の経過・出力の記録。
+work/consult/m4b3/disc/checks_orchestrator/k7_scan_partial.json	260547	11505a307a3ff602ed3e669a4a67020ef880f02689ea5a29f6ff5b1ecce1b9d6	計算の出力・集計	yes	著者側の計算値、集計または検算結果。
+work/consult/m4b3/disc/checks_orchestrator/m7_dt_check.json	53555	cb4fd6fe09d75bae5ecae1c21b69860d204bc32f3cb851a1e56bcae098c86730	計算の出力・集計	yes	著者側の計算値、集計または検算結果。
+work/consult/m4b3/disc/checks_orchestrator/m7_dt_check.log	2710	a34164f733e1b0e9b9ef62c073a43fc006a9c8b85a662889abb40295501f5c97	記録	yes	合成計算の経過・出力の記録。
+work/consult/m4b3/disc/checks_orchestrator/m7_dt_check.py	5570	40548acf00eab18aee9613698d4b4ddcf4ecbf40523f824a6ce0dc90210eac5d	計算のコード	yes	自作の計算・検算・集計の処理。
+work/consult/m4b3/disc/checks_orchestrator/phase_b_indep.json	34128	2972e55f076eb7c9325d9a75abc43aada92b851bc5a148784b3de53bf24b8b5b	計算の出力・集計	yes	著者側の計算値、集計または検算結果。
+work/consult/m4b3/disc/checks_orchestrator/phase_b_indep.py	11339	482363c884daaa9f91740afa6aadb9d15b0c995961c8c472852f618364d31ba7	計算のコード	yes	自作の計算・検算・集計の処理。
+work/consult/m4b3/disc/checks_orchestrator/run_k5.py	1046	0a4579beddb5caf096f4beebffd8541d39dc715378260106c16cd3abfbe114eb	計算のコード	owner	利用者名入り絶対パス 1 箇所（初出 4 行）。原本公表かパスを伏せた別版かを決める。
+work/consult/m4b3/disc/checks_orchestrator/underflow_scan.json	181400	88965803a11a0c892167f3da3f1becab2a28da59aa4610de39b433bf5fa1475a	計算の出力・集計	yes	著者側の計算値、集計または検算結果。
+work/consult/m4b3/disc/checks_orchestrator/underflow_scan.py	3496	ab1bfdee0bd9658118aa10873e231877b01fb3faf317da993e233434fc679877	計算のコード	owner	利用者名入り絶対パス 1 箇所（初出 23 行）。原本公表かパスを伏せた別版かを決める。
+work/consult/m4b3/disc/checks_orchestrator/x_crosscheck.json	3370	6544e42c559a33e053e52283b55824e0a63fe5d1a5b477d711477d039ae66282	計算の出力・集計	yes	著者側の計算値、集計または検算結果。
+work/consult/m4b3/disc/checks_orchestrator/x_crosscheck.py	2430	25743d54c9e6cb85347cfc8161fd77fb361c0c4601bb20cbf43b5c724c16fad6	計算のコード	owner	利用者名入り絶対パス 2 箇所（初出 17 行）。原本公表かパスを伏せた別版かを決める。
+work/consult/m4b3/disc/compute_a_report.md	19156	30359d64ff4d3256f273a3cd200aafd9f40e14d239adfcf0058b50c1410a9431	計算の出力・集計	owner	利用者名入り絶対パス 1 箇所（初出 246 行）。原本公表かパスを伏せた別版かを決める。
+work/consult/m4b3/disc/compute_report.md	26373	3457e3b08833d77e08dd58582fe2a31591badc8f40cff5377f5ed4651b338f67	計算の出力・集計	owner	利用者名入り絶対パス 2 箇所（初出 239 行）。原本公表かパスを伏せた別版かを決める。
+work/consult/m4b3/disc/critique_codex.md	31722	a07056b132daf9c83ec03aaea1fe539232de308bed4d287901f93492a8a4e73f	記録	yes	取得前の自作の計画・履歴・レビュー。
+work/consult/m4b3/disc/critique_codex/probe.py	4809	941179407e7b3181b423c18b3420d9e552aad40c6b1b3544a4e9dee7aae38a3f	計算のコード	yes	自作の計算・検算・集計の処理。
+work/consult/m4b3/disc/critique_codex/probe_n2.err	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	記録	yes	空の標準エラー記録。
+work/consult/m4b3/disc/critique_codex/probe_n2.json	433642	463de110e833adda523f59ab874dc22f38cfc2db4866c4099cb2059f1857a327	計算の出力・集計	owner	利用者名入り絶対パス 1 箇所（初出 5 行）。原本公表かパスを伏せた別版かを決める。 文献著者の姓・氏名を明記（3553 行）。文献への帰属表示として掲載範囲を確認する。
+work/consult/m4b3/disc/critique_codex/probe_n2.log	115	5cf78ad060e29eeed4f882f15def70243c0a19b3d997a0e6c4e7ca2afaa68848	記録	yes	合成計算の経過・出力の記録。
+work/consult/m4b3/disc/critique_codex/probe_n5.err	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	記録	yes	空の標準エラー記録。
+work/consult/m4b3/disc/critique_codex/probe_n5.json	241401	747dae066b31490b7d1d0637baea7f4977ab630e0f12b8f9dfaa15ad934a4671	計算の出力・集計	owner	利用者名入り絶対パス 1 箇所（初出 5 行）。原本公表かパスを伏せた別版かを決める。 文献著者の姓・氏名を明記（83 行）。文献への帰属表示として掲載範囲を確認する。
+work/consult/m4b3/disc/critique_codex/probe_n5.log	37	21045cced95cc3455c3fcad5fd0b065c7929eed1e7030a00118357f5b8af08fc	記録	yes	合成計算の経過・出力の記録。
+work/consult/m4b3/disc/critique_codex/summarize.py	4292	47266f53c86679fd1bcbdc3e44de61238826c7bd4387f4e09292ea40accbc87d	計算のコード	yes	自作の計算・検算・集計の処理。
+work/consult/m4b3/disc/critique_codex/summary.json	3161	75c03928983344a9cf3aad627d327176b823e963ebc4fd57b531e04420a10457	計算の出力・集計	yes	著者側の計算値、集計または検算結果。
+work/consult/m4b3/disc/critique_fable.md	26897	378098450116a5803db31da8efae3ee554473b51bcc3a8dc8ae537c9d0552c44	記録	owner	文献著者の姓・氏名を明記（56 行）。文献への帰属表示として掲載範囲を確認する。 複数の原文・図説の抜粋を含む。引用の範囲と出典表示を確認する。
+work/consult/m4b3/disc/critique_fable/b1_timing.py	2304	11f3ea6ebc3ee02fbfb385c8117c790d07777d8ea0c72621a45cdfeddfbbd223	計算のコード	yes	自作の計算・検算・集計の処理。
+work/consult/m4b3/disc/critique_fable/b1_timing_L19.4.json	640	77fc1a8314b71c1abb3a5f5e377a7b65d1041a7569359ee12a3520b09c41c2ee	計算の出力・集計	yes	著者側の計算値、集計または検算結果。
+work/consult/m4b3/disc/critique_fable/ds_side_check.py	1246	4af746fd248062e4f7937cdced78f6f9f1230f1c98afa9919fd0f352900249f2	計算のコード	yes	自作の計算・検算・集計の処理。
+work/consult/m4b3/disc/critique_fable/dx_area_check.py	2892	130e7ee9562e33e8283b51d7c55dd2a922c719c8c953315da8ac1233ff329fb7	計算のコード	yes	自作の計算・検算・集計の処理。
+work/consult/m4b3/disc/critique_fable/dx_area_check_1410.json	23044	594d9ec61ddb563f4889992918b6a11d9796b814122500a9675ad3af8ab11f15	計算の出力・集計	owner	文献著者の姓・氏名を明記（51 行）。文献への帰属表示として掲載範囲を確認する。
+work/consult/m4b3/disc/critique_fable/ref_feasibility.json	1756	f9fd77db0ca3b86dd5182c904863f7ead297e099c9bd5b72c3e2f9c375d1c693	計算の出力・集計	owner	利用者名入り絶対パス 2 箇所（初出 5 行）。原本公表かパスを伏せた別版かを決める。
+work/consult/m4b3/disc/critique_fable/ref_feasibility.py	3812	76cc90fb0105567a318c81060a0f5c1a58c5dce2b2e950f2909c448f85a86f40	計算のコード	yes	自作の計算・検算・集計の処理。
+work/consult/m4b3/disc/critique_fable/var_term_estimate.py	2934	8f9bdbafb084bda022627ad33fdd5716f4695172acf687f2b49df61f4a6f0a0c	計算のコード	yes	自作の計算・検算・集計の処理。
+work/consult/m4b3/disc/critique_fable/var_term_estimate_n10.json	1422	fc3675d943fc66632e428083db6596e3dcaf1d9e4e86af6c08e3414f8ac16a96	計算の出力・集計	yes	著者側の計算値、集計または検算結果。
+work/consult/m4b3/disc/critique_fable/var_term_estimate_n32.json	4278	6f6855757e676cfd51aef80fb121bf180c0e3c6de8670808a245f367abbbbf0d	計算の出力・集計	yes	著者側の計算値、集計または検算結果。
+work/consult/m4b3/disc/fable_v/v_patch.py	1338	ac7025efbdb4df1ff5142f176edbc62aae6f51c17b312fd6064e2332e2415333	計算のコード	yes	自作の計算・検算・集計の処理。
+work/consult/m4b3/disc/fable_v/v_report.md	7802	1d0bef98924be07dae8a9eaafd9dc504f24ee0eed13b9ac10f7c2fbab9082b3b	計算の出力・集計	yes	著者側の計算値、集計または検算結果。
+work/consult/m4b3/disc/fable_v/v_result.json	45518	7f586fa8852da5882122139b08d8ba796d1d43f24a51ed7cfc20e171cbac1201	計算の出力・集計	yes	著者側の計算値、集計または検算結果。
+work/consult/m4b3/disc/fable_v/v_supp.py	2032	7f90e72770f7ce512c698787584137c5b27860f6d3f9b6ab99d6da98f0ce1539	計算のコード	yes	自作の計算・検算・集計の処理。
+work/consult/m4b3/disc/fable_v/v_supp_2p.txt	803	9bfa4ac1e5a20f1f60ffdf76104a9b1289f4abfcf7abf1bd9eb70a7c3d3da797	記録	yes	合成計算の経過・出力の記録。
+work/consult/m4b3/disc/fable_v/v_supp_2p_p8.json	11399	ef3fbaf68efdf58d9af03a4b1543bec9817f9ee20c1754b037a9cb11c2b79d76	計算の出力・集計	yes	著者側の計算値、集計または検算結果。
+work/consult/m4b3/disc/fable_v/v_supp_2s.txt	797	e599002fb87217eea9a59e546a733b1d33dc230d757f565e846abff580d5321f	記録	yes	合成計算の経過・出力の記録。
+work/consult/m4b3/disc/fable_v/v_supp_2s_p8.json	11405	b02bf06bffee3709e2d127db370c62c12aebbe510c9b55c433e20fc31dfa0382	計算の出力・集計	yes	著者側の計算値、集計または検算結果。
+work/consult/m4b3/disc/fable_v/v_term.py	14671	0d94e1aada2a6777d2d887194821341bfd2732154181e47093e8b823265ca485	計算のコード	yes	自作の計算・検算・集計の処理。
+work/consult/m4b3/disc/fable_v/v_term_stdout.txt	2860	058c8b8554456e74b06648b1ff64dc9b8fcd4177443f8d9dd3e0f58055f0df3b	記録	yes	合成計算の経過・出力の記録。
+work/consult/m4b3/disc/plan.md	32684	9d2d500cdaedb4194ac2e5dd1ed39cf95bc0906b76ec50c64cea8f064b1a88d7	物差し	owner	文献著者の姓・氏名を明記（101 行）。文献への帰属表示として掲載範囲を確認する。
+work/consult/m4b3/disc/plan_v1.md	16718	d5506b35e69eab7bd45a65c6ca218346236e7d985e1c14266f48220c832aaa96	記録	yes	取得前の自作の計画・履歴・レビュー。
+work/consult/m4b3/disc/plan_v2_as_rechecked.md	32001	60e88a49a4da5b6604f557b803a8b88118478c57eee39f891163a51e09695eeb	記録	owner	文献著者の姓・氏名を明記（94 行）。文献への帰属表示として掲載範囲を確認する。
+work/consult/m4b3/disc/recheck2_codex.md	17825	bec652e21ef14b2cfd41ed54139f88be3785bf97e127248113274cc60012f85c	記録	yes	取得前の自作の計画・履歴・レビュー。
+work/consult/m4b3/disc/recheck_codex.md	25878	41b27a8eb8c4c691bacabb51db9740f75d27f065d93fe36fe81781aabbd4940a	記録	yes	取得前の自作の計画・履歴・レビュー。
+work/consult/m4b3/disc/yardstick.md	39239	38b7b2e303b34d15cdc2f6fa1cf33a6744f73cadacf5a6159ce2132c4b21063f	物差し	owner	利用者名入り絶対パス 1 箇所（初出 12 行）。原本公表かパスを伏せた別版かを決める。
+work/consult/m4b3/disc/yardstick.sha256	153	04db341eb443d7885ec8b3a6ee181ccb39a4c2e995ac2f42300b4a77b4906d57	記録	yes	相対ファイル名とその時点の SHA-256。
+work/consult/m4b3/disc/yardstick_addendum1.md	3609	5739526d3eeeb8aa639801b54cd07b69fd8d1376ec64a006b446066c53090b37	物差し	yes	著者が定めた合成の評価条件・組の対応。
+work/consult/m4b3/disc/yardstick_addendum1.sha256	89	fb0b6d19f13263d93ce9df9f1833d9328d168e45eaabc0c734c353367de2c86b	記録	yes	相対ファイル名とその時点の SHA-256。
+work/consult/m4b3/disc/yardstick_addendum2.md	8856	19f2e9a2ada92b772a98d32ac4c550eab8e0c094e1c3af06c82d7f83ffec1166	物差し	owner	利用者名入り絶対パス 1 箇所（初出 10 行）。原本公表かパスを伏せた別版かを決める。
+work/consult/m4b3/disc/yardstick_addendum2.sha256	89	859497060db122edd541a38487e0456618cac18e06c866c67067d7056aa8ce94	記録	yes	相対ファイル名とその時点の SHA-256。
+work/consult/m4b3/disc/yardstick_draft1.md	15756	859dd9b9dc541c0bf622db2aae941ad2f500a7df3b9a67495402eff3d89f0403	記録	owner	利用者名入り絶対パス 1 箇所（初出 7 行）。原本公表かパスを伏せた別版かを決める。
+work/consult/r6_review/math/check.py	5360	a4494e667be538a8e869bc50c1e3f82567372ee8cd55bb2ab3cb2389f72a2336	計算のコード	yes	自作の計算・検算・集計の処理。
+work/consult/r6_review/math/report.md	21467	77e50677d3df0a998598941cfa6d6e9de13eb74c81ea2978ac63d29e02f55a5a	計算の出力・集計	yes	著者側の計算値、集計または検算結果。
+work/consult/r6_review/plan_v2.md	19761	75febfd7f48d9cc9978ccbf497a28eac3bf1c56d061d56f4ba247fba817b12a1	記録	owner	外部レビューへの応答・送付計画を含む。運用案を開示する範囲を決める。
